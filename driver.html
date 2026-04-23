@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver Board</title>
+
+<style>
+body {
+  font-family: -apple-system, Arial;
+  background:#0f172a;
+  color:white;
+  padding:10px;
+}
+
+.job {
+  background:#1f2937;
+  padding:12px;
+  margin:10px 0;
+  border-radius:10px;
+}
+
+.pending { border-left:5px solid #22c55e; }
+.accepted { border-left:5px solid #ef4444; }
+.rejected { border-left:5px solid #6b7280; opacity:0.6; }
+
+button {
+  padding:10px;
+  margin:4px;
+  border:none;
+  border-radius:8px;
+  font-weight:bold;
+}
+
+.accept { background:#22c55e; }
+.reject { background:#ef4444; }
+</style>
+</head>
+
+<body>
+
+<h2>🚖 DRIVER BOARD</h2>
+<div id="jobs"></div>
+
+<script>
+
+let driver = prompt("Driver Name");
+
+function load(){
+
+  let jobs = JSON.parse(localStorage.getItem("liveJobs")) || [];
+  jobs = jobs.slice(0,10); // last 10 only
+
+  let box=document.getElementById("jobs");
+  box.innerHTML="";
+
+  jobs.forEach((j,i)=>{
+
+    let div=document.createElement("div");
+    div.className="job "+(j.status||"pending");
+
+    div.innerHTML=`
+      👤 ${j.name}<br>
+      📍 ${j.pickup} → ${j.drop}<br>
+      🚗 ${j.vehicle}<br>
+      💳 ${j.payment}<br><br>
+
+      ${!j.status ? `
+        <button class="accept" onclick="acc(${i})">ACCEPT</button>
+        <button class="reject" onclick="rej(${i})">REJECT</button>
+      ` : `<b>${j.status.toUpperCase()}</b> - ${j.driver||""}`}
+    `;
+
+    box.appendChild(div);
+  });
+}
+
+function acc(i){
+  let jobs=JSON.parse(localStorage.getItem("liveJobs"));
+  jobs[i].status="accepted";
+  jobs[i].driver=driver;
+  localStorage.setItem("liveJobs",JSON.stringify(jobs));
+  load();
+}
+
+function rej(i){
+  let jobs=JSON.parse(localStorage.getItem("liveJobs"));
+  jobs[i].status="rejected";
+  jobs[i].driver=driver;
+  localStorage.setItem("liveJobs",JSON.stringify(jobs));
+  load();
+}
+
+load();
+setInterval(load,3000);
+
+</script>
+
+</body>
+</html>
